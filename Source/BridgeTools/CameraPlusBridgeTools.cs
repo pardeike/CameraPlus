@@ -16,6 +16,12 @@ namespace CameraPlus.BridgeTools
 		const string harmonyOwner = "net.pardeike.rimworld.mod.camera+";
 
 		[Tool(
+			"cameraplus/validate_render_targets",
+			Description = "Test marker generation with null and existing render targets, including failures after the GPU blit.",
+			ResultDescription = "Returns four regression cases with expected and actual render targets. Restores render state and removes its temporary failure patch.")]
+		public static object ValidateRenderTargets() => MarkerRenderStateTests.Run();
+
+		[Tool(
 			"cameraplus/get_edge_ui_insets",
 			Description = "Read CameraPlus's four live two-axis RimWorld interface insets for edge markers.",
 			ResultDescription = "Returns marker counts, observed UI rectangles, and independently animated horizontal and vertical offsets for the four corner interface regions.")]
@@ -72,7 +78,7 @@ namespace CameraPlus.BridgeTools
 		[Tool(
 			"cameraplus/inspect_pawn_marker",
 			Description = "Inspect CameraPlus's live marker decision and visible map target for a named pawn, including pawns currently held by a flyer.",
-			ResultDescription = "Returns the pawn's spawn/holder state, resolved marker target and position, current marker decision, draw-registration state, and whether DotDrawer can enumerate the target.")]
+			ResultDescription = "Returns the pawn's marker decision and draw state, plus supported shader defs, the pawn marker material, and generated marker texture counts.")]
 		public static object InspectPawnMarker(
 			[ToolParameter(Description = "Case-insensitive short pawn name, such as Larry.")] string pawnName)
 		{
@@ -98,6 +104,8 @@ namespace CameraPlus.BridgeTools
 				&& decision.canDrawInsideMarker
 				&& decision.hasMarkerColors
 				&& decision.suppressVanilla;
+			MarkerCache.cache.TryGetValue(pawn, out var markerMaterials);
+			var markerMaterial = MaterialFor(markerMaterials);
 
 			return new
 			{
@@ -128,10 +136,48 @@ namespace CameraPlus.BridgeTools
 				registeredDrawable,
 				enumeratedByDotDrawer,
 				rendersAsMarker,
+				shaderInfo = ShaderInfo(markerMaterial),
 				vanillaBodySuppressed = DotTools.ShouldShowMarker(pawn),
 				labelVisible = Tools.ShouldShowLabel(pawn)
 			};
 		}
+
+		static Material MaterialFor(Materials materials)
+			=> materials?.signature.mode switch
+			{
+				DotStyle.ClassicDots => materials.dot,
+				DotStyle.BetterSilhouettes => materials.silhouette,
+				DotStyle.Custom => materials.custom,
+				_ => null
+			};
+
+		static object ShaderInfo(Material markerMaterial)
+			=> new
+			{
+				bordered = ShaderInfo("CameraPlusBordered", Assets.BorderedShader),
+				markerMaterial = new
+				{
+					created = markerMaterial != null,
+					shaderName = markerMaterial?.shader?.name,
+					shaderSupported = markerMaterial?.shader?.isSupported ?? false
+				},
+				markerCopy = ShaderInfo("CameraPlusMarkerCopy", Assets.MarkerCopyShader),
+				outlineSeed = ShaderInfo("CameraPlusOutlineSeed", Assets.OutlineSeedShader),
+				outlineJumpFlood = ShaderInfo("CameraPlusOutlineJumpFlood", Assets.OutlineJumpFloodShader),
+				outlineComposite = ShaderInfo("CameraPlusOutlineComposite", Assets.OutlineCompositeShader),
+				generatedMarkerTextureCount = MarkerCache.GeneratedMarkerTextureCount,
+				generatedOutlineTextureCount = MarkerCache.GeneratedOutlineTextureCount
+			};
+
+		static object ShaderInfo(string defName, Shader shader)
+			=> new
+			{
+				defName,
+				loaded = shader != null,
+				registered = Assets.IsNativeShaderRegistered(defName),
+				name = shader?.name,
+				supported = shader?.isSupported ?? false
+			};
 
 		static Pawn FindPawnByName(Map map, string pawnName)
 		{
@@ -158,7 +204,7 @@ namespace CameraPlus.BridgeTools
 		[Tool(
 			"cameraplus/validate_todo_runtime",
 			Description = "Run CameraPlus's live semantic checks for the current TODO behavior slices against a playable map.",
-			ResultDescription = "Returns a pass/fail result and evidence for movement, labels, floating text, dead pawns, animal edges, shortcuts, Shift zoom behavior, and obsolete settings XML.")]
+			ResultDescription = "Returns pass/fail evidence for current TODO checks and the shader/cache state captured after marker material and outline generation.")]
 		public static object ValidateTodoRuntime()
 		{
 			if (Current.ProgramState != ProgramState.Playing || Find.CurrentMap == null || CameraPlusMain.Settings == null)
@@ -571,7 +617,7 @@ namespace CameraPlus.BridgeTools
 				return new ValidationCase(false, new { error = "The test map has no renderable pawn." });
 
 			var originalRotation = pawn.Rotation;
-			var dotConfig = new DotConfig { mode = DotStyle.BetterSilhouettes, useInside = true, useEdge = true };
+			var dotConfig = new DotConfig { mode = DotStyle.BetterSilhouettes, useInside = true, useEdge = true, outlineFactor = 0.1f };
 			try
 			{
 				pawn.Rotation = Rot4.East;
@@ -597,7 +643,7 @@ namespace CameraPlus.BridgeTools
 
 				return new ValidationCase(
 					populated && graphicDirtyInvalidates && repopulated && rotationRefreshes,
-					new { pawn = pawn.LabelShortCap, populated, graphicDirtyInvalidates, repopulated, rotationRefreshes });
+					new { pawn = pawn.LabelShortCap, populated, graphicDirtyInvalidates, repopulated, rotationRefreshes, shaderInfo = ShaderInfo(MaterialFor(westMaterials)) });
 			}
 			finally
 			{

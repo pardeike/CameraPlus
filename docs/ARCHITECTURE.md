@@ -4,12 +4,13 @@ This document describes the current mod shape as found in the source tree. It is
 
 ## Repository Layout
 
-- `Source/CameraPlus.csproj` builds the mod assembly for RimWorld 1.6.
+- `Source/CameraPlus.csproj` builds the active mod assembly for RimWorld 1.7.
 - `Source/*.cs` contains all runtime code, Harmony patches, settings UI, marker-rule editing UI, data models, and caches.
-- `1.1` through `1.6` contain versioned RimWorld assembly outputs. The current C# project writes `1.6/Assemblies/CameraPlus.dll`.
+- `1.1` through `1.6` contain frozen assembly outputs. The current C# project writes `1.7/Assemblies/CameraPlus.dll`.
 - `About`, `LoadFolders.xml`, `Defs`, `Languages`, `Textures`, and `Sounds` are shared RimWorld mod payload.
 - Root `Resources/{Win64,Linux,MacOS}/effects` and `Originals/Effects` are frozen legacy assets for RimWorld 1.5 and earlier. Those bundles still contain the legacy color-picker materials and bordered shader expected by the older assemblies.
-- `1.6/Resources/{Win64,Linux,MacOS}/effects` contains the 1.6-only marker shaders. `Originals/Effects-1.6` is their isolated Unity source project.
+- `1.6/Resources/{Win64,Linux,MacOS}/effects` and `Originals/Effects-1.6` are frozen 1.6 assets.
+- `1.7/Defs/ShaderDefs/CameraPlusShaders.xml` registers the native 1.7 marker shaders. Their GLSL sources live in `1.7/Shaders`.
 
 ## Startup
 
@@ -20,15 +21,15 @@ Startup sequence:
 1. The constructor reads global mod settings via `GetSettings<CameraPlusSettings>()`.
 2. It installs all Harmony patches with the id `net.pardeike.rimworld.mod.camera+`.
 3. It installs cross-promotion support through `Brrainz.RimWorld.CrossPromotion`.
-4. A later `UIRoot_Entry.Init` postfix in `Assets.LoadAssetBundle()` loads the platform-specific asset bundle, initializes default marker rules, creates the custom marker folder watcher, and shows the version notice when needed.
+4. A later `UIRoot_Entry.Init` postfix in `Assets.LoadShaders()` resolves the marker ShaderDefs, initializes default marker rules, creates the custom marker folder watcher, and shows the version notice when needed.
 
 The mod has no separate composition root. Most runtime state is static and is reached through `CameraPlusMain.Settings`, `CameraPlusMain.orthographicSize`, `CameraSettings.settings`, and static helper/cache classes.
 
 ## Build Model
 
-The project targets `net472`, which matches RimWorld's managed runtime expectations. `Krafs.Rimworld.Ref` supplies reference assemblies so the project can build without referencing a local RimWorld installation directly.
+The main and companion projects target `net10.0` and AnyCPU for RimWorld 1.7. `Krafs.Rimworld.Ref` supplies reference assemblies so the project can build without referencing a local RimWorld installation directly.
 
-The build uses `TaskPubliciser` to publicise `Assembly-CSharp.dll` from the `Krafs.Rimworld.Ref` package and then replaces the original RimWorld reference with the publicised assembly. This is why the code can access internal fields and methods such as `CameraDriver.rootSize`, `cameraDriverInt`, `gameInt`, and renderer internals.
+The build uses `TaskPubliciser` to publicise `Assembly-CSharp.dll` from `Krafs.Rimworld.Ref` into each project's `obj/Publicised` directory. It then replaces the original reference. This is why the code can access internal fields and methods such as `CameraDriver.rootSize`, `cameraDriverInt`, `gameInt`, and renderer internals.
 
 See [BUILD_AND_DEPENDENCIES.md](BUILD_AND_DEPENDENCIES.md) for the exact commands and package versions.
 
@@ -118,6 +119,8 @@ Vanilla rendering suppression is intentional:
 
 `MarkerCache.cache` stores `Material` objects by `Pawn`. Entries are reused while their marker mode, custom marker name, outline factor, and silhouette-facing direction still match. RimWorld's graphics-dirty notification invalidates ordinary pawn entries, so steady-state hits do not rebuild silhouette inputs; integrations that provide dynamic marker textures retain per-frame texture validation. Outline values are normalized before they become cache keys or GPU dimensions, and generated textures have fixed dimension and pixel-count limits in addition to the GPU's own limit. Its shared texture cache stores a guarded, non-mipmapped GPU copy per source texture to prevent sub-pixel edge bleed, while its outline cache stores GPU-generated `RenderTexture` masks by source texture and outline width. Normal marker draws sample those two prepared textures once each. A one-time alpha-bounds readback per source texture and outline width is cached alongside them; no readback occurs during steady-state marker drawing. Changing rule outline values releases the old masks and their material references while retaining reusable source copies. Full cache clears additionally release source copies, silhouette textures, and the generator material. Custom marker PNG reloads use the full clear so stale custom marker resources are not reused.
 
+Marker texture generation and texture readback restore the previous `RenderTexture.active` target on success and failure.
+
 ## Settings And Editor UI
 
 `CameraPlusSettings.DoWindowContents()` draws the main mod settings UI. It exposes zoom limits, zoom curve, movement tuning, marker style defaults, label thresholds, animal behavior, shortcut editor access, and marker-rule editor access.
@@ -147,7 +150,7 @@ Related dialogs:
 
 Static textures in `Textures` are loaded through RimWorld `ContentFinder<Texture2D>`.
 
-The platform-specific `1.6/Resources/*/effects` asset bundles contain the `Bordered` marker shader and the hidden `OutlineMask` generator shader. `OutlineMask` prepares guarded source copies and builds each radial mask once with jump-flood GPU passes; `Bordered` then composites fill over outline with premultiplied alpha to avoid edge halos and quad-edge bleed. The 1.6 assembly loads this versioned path directly so rebuilding it cannot alter the shared bundles used by older assemblies.
+Native `ShaderDef`s provide the `Bordered` marker shader and four stages for mask generation. The stages prepare guarded source copies and build each radial mask once with jump-flood GPU passes. `Bordered` composites fill over outline with premultiplied alpha to avoid edge halos and quad-edge bleed. Earlier version bundles remain unchanged.
 
 Player custom marker PNG files live in `GenFilePaths.FolderUnderSaveData("CameraPlus")`. A `FileSystemWatcher` reloads PNG files into `Assets.customMarkers`.
 

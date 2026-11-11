@@ -3,12 +3,14 @@
 	<PropertyGroup>
 		<RootNamespace>$(ModFileName)</RootNamespace>
 		<AssemblyName>$(ModFileName)</AssemblyName>
-		<TargetFramework>net472</TargetFramework>
+		<TargetFramework>net10.0</TargetFramework>
 		<LangVersion>latest</LangVersion>
-		<PlatformTarget>x64</PlatformTarget>
-		<OutputPath>..\1.6\Assemblies\</OutputPath>
+		<PlatformTarget>AnyCPU</PlatformTarget>
+		<OutputPath>..\1.7\Assemblies\</OutputPath>
 		<TreatWarningsAsErrors>true</TreatWarningsAsErrors>
 		<AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+		<GenerateDependencyFile>false</GenerateDependencyFile>
+		<CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
 		<Version>$(ModVersion)</Version>
 		<AssemblyVersion>$(ModVersion)</AssemblyVersion>
 		<FileVersion>$(ModVersion)</FileVersion>
@@ -68,24 +70,21 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<PackageReference Include="Brrainz.RimWorld.CrossPromotion" Version="1.1.2" />
-		<PackageReference Include="Krafs.Rimworld.Ref" Version="1.6.4817-beta" GeneratePathProperty="true" />
-		<PackageReference Include="Lib.Harmony" Version="2.3.6" ExcludeAssets="runtime" />
-		<PackageReference Include="Microsoft.NETCore.Platforms" Version="7.0.4" />
-		<PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies.net472" Version="1.0.3">
-			<PrivateAssets>all</PrivateAssets>
-			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-		</PackageReference>
-		<PackageReference Include="TaskPubliciser" Version="1.0.3" />
+		<!-- Keep the released helper for the in-place runtime. Suppress only its target-framework restore warning. -->
+		<PackageReference Include="Brrainz.RimWorld.CrossPromotion" Version="1.1.2" NoWarn="NU1701" />
+		<PackageReference Include="Krafs.Rimworld.Ref" Version="1.7.4990-unstable" GeneratePathProperty="true" />
+		<PackageReference Include="Lib.Harmony.Ref" Version="3.0.0-rc.5" ExcludeAssets="runtime" />
+		<PackageReference Include="TaskPubliciser" Version="1.0.3" PrivateAssets="all" ExcludeAssets="runtime" />
 	</ItemGroup>
 
 	<Target Name="MyCode" BeforeTargets="UpdateReferences">
 		<PropertyGroup>
-			<AssemblyCSharp>$(PkgKrafs_Rimworld_Ref)\ref\net472\Assembly-CSharp.dll</AssemblyCSharp>
-			<PubliciseOutputPath>$(PkgKrafs_Rimworld_Ref)\ref\net472\</PubliciseOutputPath>
+			<AssemblyCSharp>$(PkgKrafs_Rimworld_Ref)\ref\net10.0\Assembly-CSharp.dll</AssemblyCSharp>
+			<PubliciseOutputPath>$(MSBuildProjectDirectory)/obj/Publicised/</PubliciseOutputPath>
 			<AssemblyCSharp_Publicised>$(PubliciseOutputPath)Assembly-CSharp_publicised.dll</AssemblyCSharp_Publicised>
 		</PropertyGroup>
 		<Message Importance="High" Text="Publicising Rimworld Assembly ..." />
+		<MakeDir Directories="$(PubliciseOutputPath)" />
 		<Publicise TargetAssemblyPath="$(AssemblyCSharp)" OutputPath="$(PubliciseOutputPath)" Condition="Exists('$(AssemblyCSharp)')" />
 		<Message Importance="High" Text="Replacing reference to un-publicised assemblies with publicised equivalents ..." />
 		<ItemGroup>
@@ -101,7 +100,7 @@
 	<Target Name="UpdateReferences" AfterTargets="ResolveLockFileReferences">
 		<Message Importance="High" Text="Remove References ..." />
 		<ItemGroup>
-			<Reference Remove="$(PkgKrafs_Rimworld_Ref)\ref\net472\Assembly-CSharp.dll" />
+			<Reference Remove="$(PkgKrafs_Rimworld_Ref)\ref\net10.0\Assembly-CSharp.dll" />
 		</ItemGroup>
 	</Target>
 
@@ -110,25 +109,17 @@
 		<XmlPoke XmlInputPath="$(MSBuildProjectDirectory)\..\About\Manifest.xml" Query="//Manifest/version" Value="$(ModVersion)" />
 	</Target>
 
-	<Target Name="RestoreBridgeTools" BeforeTargets="Build" Condition="'$(BuildBridgeTools)' != 'false'">
-		<MSBuild
-			Projects="$(MSBuildProjectDirectory)\BridgeTools\CameraPlus.BridgeTools.csproj"
-			Targets="Restore"
-			Properties="Configuration=$(Configuration);Platform=$(Platform)" />
-	</Target>
+	<PropertyGroup>
+		<ModStageDir>$(MSBuildProjectDirectory)/../artifacts/package/$(ModFileName)</ModStageDir>
+		<ModZipPath>$(MSBuildProjectDirectory)/../artifacts/$(ModFileName).zip</ModZipPath>
+	</PropertyGroup>
 
-	<Target Name="BuildBridgeTools" DependsOnTargets="RestoreBridgeTools" AfterTargets="PostBuildAction" BeforeTargets="CopyToRimworld" Condition="'$(BuildBridgeTools)' != 'false'">
-		<MSBuild
-			Projects="$(MSBuildProjectDirectory)\BridgeTools\CameraPlus.BridgeTools.csproj"
-			Targets="Build"
-			Properties="Configuration=$(Configuration);Platform=$(Platform);CameraPlusAssemblyPath=$(TargetPath)" />
-	</Target>
+	<Import Project="BridgeTools/CameraPlus.BridgeTools.targets" />
 
-	<Target Name="CopyToRimworld" AfterTargets="PostBuildAction" Condition="'$(RIMWORLD_MOD_DIR)' != ''">
-		<RemoveDir Directories="$(RIMWORLD_MOD_DIR)\$(ModFileName)" />
-		<PropertyGroup>
-			<GlobalBridgeToolsDir>$(RIMWORLD_MOD_DIR)\..\BridgeTools</GlobalBridgeToolsDir>
-		</PropertyGroup>
+	<Target Name="PackageMod" AfterTargets="PostBuildAction" DependsOnTargets="BuildBridgeTools;StageModPayload;ZipMod;VerifyPackage" />
+
+	<Target Name="StageModPayload">
+		<RemoveDir Directories="$(ModStageDir)" />
 		<ItemGroup>
 			<Copy_11 Include="..\1.1\**" />
 			<Copy_12 Include="..\1.2\**" />
@@ -136,6 +127,7 @@
 			<Copy_14 Include="..\1.4\**" />
 			<Copy_15 Include="..\1.5\**" />
 			<Copy_16 Include="..\1.6\**" />
+			<Copy_17 Include="..\1.7\**" />
 			<CopyAbout Include="..\About\**" />
 			<CopyAssemblies Include="..\Assemblies\**" />
 			<CopyDefs Include="..\Defs\**" />
@@ -147,35 +139,44 @@
 			<CopyLoadFolders Include="..\LoadFolders.xml" />
 			<CopyReadme Include="..\README.md" />
 			<CopyImgs Include="..\imgs\**" />
-			<CopyBridgeTools Include="..\artifacts\BridgeTools\CameraPlus\CameraPlus.BridgeTools.dll" Condition="'$(BuildBridgeTools)' != 'false'" />
 		</ItemGroup>
-		<Copy SourceFiles="@(Copy_11)" DestinationFolder="$(RIMWORLD_MOD_DIR)\$(ModFileName)\1.1\%(RecursiveDir)" />
-		<Copy SourceFiles="@(Copy_12)" DestinationFolder="$(RIMWORLD_MOD_DIR)\$(ModFileName)\1.2\%(RecursiveDir)" />
-		<Copy SourceFiles="@(Copy_13)" DestinationFolder="$(RIMWORLD_MOD_DIR)\$(ModFileName)\1.3\%(RecursiveDir)" />
-		<Copy SourceFiles="@(Copy_14)" DestinationFolder="$(RIMWORLD_MOD_DIR)\$(ModFileName)\1.4\%(RecursiveDir)" />
-		<Copy SourceFiles="@(Copy_15)" DestinationFolder="$(RIMWORLD_MOD_DIR)\$(ModFileName)\1.5\%(RecursiveDir)" />
-		<Copy SourceFiles="@(Copy_16)" DestinationFolder="$(RIMWORLD_MOD_DIR)\$(ModFileName)\1.6\%(RecursiveDir)" />
-		<Copy SourceFiles="@(CopyAbout)" DestinationFolder="$(RIMWORLD_MOD_DIR)\$(ModFileName)\About\%(RecursiveDir)" />
-		<Copy SourceFiles="@(CopyAssemblies)" DestinationFolder="$(RIMWORLD_MOD_DIR)\$(ModFileName)\Assemblies\%(RecursiveDir)" />
-		<Copy SourceFiles="@(CopyDefs)" DestinationFolder="$(RIMWORLD_MOD_DIR)\$(ModFileName)\Defs\%(RecursiveDir)" />
-		<Copy SourceFiles="@(CopyLanguages)" DestinationFolder="$(RIMWORLD_MOD_DIR)\$(ModFileName)\Languages\%(RecursiveDir)" />
-		<Copy SourceFiles="@(CopyResources)" DestinationFolder="$(RIMWORLD_MOD_DIR)\$(ModFileName)\Resources\%(RecursiveDir)" />
-		<Copy SourceFiles="@(CopySounds)" DestinationFolder="$(RIMWORLD_MOD_DIR)\$(ModFileName)\Sounds\%(RecursiveDir)" />
-		<Copy SourceFiles="@(CopyTextures)" DestinationFolder="$(RIMWORLD_MOD_DIR)\$(ModFileName)\Textures\%(RecursiveDir)" />
-		<Copy SourceFiles="@(CopyLicense)" DestinationFolder="$(RIMWORLD_MOD_DIR)\$(ModFileName)" />
-		<Copy SourceFiles="@(CopyLoadFolders)" DestinationFolder="$(RIMWORLD_MOD_DIR)\$(ModFileName)" />
-		<Copy SourceFiles="@(CopyReadme)" DestinationFolder="$(RIMWORLD_MOD_DIR)\$(ModFileName)" />
-		<Copy SourceFiles="@(CopyImgs)" DestinationFolder="$(RIMWORLD_MOD_DIR)\$(ModFileName)\imgs\%(RecursiveDir)" />
-		<Copy SourceFiles="@(CopyBridgeTools)" DestinationFolder="$(GlobalBridgeToolsDir)\CameraPlus" SkipUnchangedFiles="true" Condition="'@(CopyBridgeTools)' != ''" />
+		<Copy SourceFiles="@(Copy_11)" DestinationFolder="$(ModStageDir)\1.1\%(RecursiveDir)" />
+		<Copy SourceFiles="@(Copy_12)" DestinationFolder="$(ModStageDir)\1.2\%(RecursiveDir)" />
+		<Copy SourceFiles="@(Copy_13)" DestinationFolder="$(ModStageDir)\1.3\%(RecursiveDir)" />
+		<Copy SourceFiles="@(Copy_14)" DestinationFolder="$(ModStageDir)\1.4\%(RecursiveDir)" />
+		<Copy SourceFiles="@(Copy_15)" DestinationFolder="$(ModStageDir)\1.5\%(RecursiveDir)" />
+		<Copy SourceFiles="@(Copy_16)" DestinationFolder="$(ModStageDir)\1.6\%(RecursiveDir)" />
+		<Copy SourceFiles="@(Copy_17)" DestinationFolder="$(ModStageDir)\1.7\%(RecursiveDir)" />
+		<Copy SourceFiles="@(CopyAbout)" DestinationFolder="$(ModStageDir)\About\%(RecursiveDir)" />
+		<Copy SourceFiles="@(CopyAssemblies)" DestinationFolder="$(ModStageDir)\Assemblies\%(RecursiveDir)" />
+		<Copy SourceFiles="@(CopyDefs)" DestinationFolder="$(ModStageDir)\Defs\%(RecursiveDir)" />
+		<Copy SourceFiles="@(CopyLanguages)" DestinationFolder="$(ModStageDir)\Languages\%(RecursiveDir)" />
+		<Copy SourceFiles="@(CopyResources)" DestinationFolder="$(ModStageDir)\Resources\%(RecursiveDir)" />
+		<Copy SourceFiles="@(CopySounds)" DestinationFolder="$(ModStageDir)\Sounds\%(RecursiveDir)" />
+		<Copy SourceFiles="@(CopyTextures)" DestinationFolder="$(ModStageDir)\Textures\%(RecursiveDir)" />
+		<Copy SourceFiles="@(CopyLicense)" DestinationFolder="$(ModStageDir)" />
+		<Copy SourceFiles="@(CopyLoadFolders)" DestinationFolder="$(ModStageDir)" />
+		<Copy SourceFiles="@(CopyReadme)" DestinationFolder="$(ModStageDir)" />
+		<Copy SourceFiles="@(CopyImgs)" DestinationFolder="$(ModStageDir)\imgs\%(RecursiveDir)" />
 		<ItemGroup>
-			<PrivateHarmony Include="$(RIMWORLD_MOD_DIR)\$(ModFileName)\**\0Harmony.dll" />
-			<FinderMetadata Include="$(RIMWORLD_MOD_DIR)\$(ModFileName)\**\.DS_Store" />
+			<PrivateHarmony Include="$(ModStageDir)\**\0Harmony.dll" />
+			<FinderMetadata Include="$(ModStageDir)\**\.DS_Store" />
+			<DevelopmentArtifacts Include="$(ModStageDir)\**\*.pdb;$(ModStageDir)\**\*.mdb;$(ModStageDir)\**\*.deps.json;$(ModStageDir)\**\*.BridgeTools.dll;$(ModStageDir)\**\RimBridgeServer.*.dll" />
 		</ItemGroup>
-		<Delete Files="@(PrivateHarmony);@(FinderMetadata)" />
+		<Delete Files="@(PrivateHarmony);@(FinderMetadata);@(DevelopmentArtifacts)" />
 	</Target>
 
-	<Target Name="ZipMod" AfterTargets="CopyToRimworld" Condition="'$(RIMWORLD_MOD_DIR)' != ''">
-		<ZipDirectory SourceDirectory="$(RIMWORLD_MOD_DIR)\$(ModFileName)" DestinationFile="$(RIMWORLD_MOD_DIR)\$(ModFileName).zip" Overwrite="true" />
+	<Target Name="ZipMod">
+		<ZipDirectory SourceDirectory="$(ModStageDir)" DestinationFile="$(ModZipPath)" Overwrite="true" />
+	</Target>
+
+	<Target Name="VerifyPackage">
+		<Exec Command="&quot;$(PythonCommand)&quot; &quot;$(MSBuildProjectDirectory)/../scripts/verify_package.py&quot;" />
+	</Target>
+
+	<Target Name="_CopyToRimworldUnlocked" Condition="'$(RimworldDeployGuardInner)' == 'true'">
+		<Exec Command="&quot;$(PythonCommand)&quot; &quot;$(MSBuildProjectDirectory)/../scripts/rimworld_deploy_guard.py&quot; install-payload &quot;$(ModStageDir)&quot; &quot;$(RIMWORLD_MOD_DIR)&quot; &quot;$(ModFileName)&quot;" />
+		<Copy SourceFiles="$(ModZipPath)" DestinationFiles="$(RIMWORLD_MOD_DIR)/$(ModFileName).zip" />
 	</Target>
 
 </Project>

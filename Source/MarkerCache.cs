@@ -9,6 +9,7 @@ using static CameraPlus.CameraPlusMain;
 
 namespace CameraPlus
 {
+	[StaticConstructorOnStartup]
 	public class MarkerCache
 	{
 		public static readonly Dictionary<Pawn, Materials> cache = [];
@@ -18,7 +19,12 @@ namespace CameraPlus
 		static readonly Dictionary<int, MarkerVisualBounds> markerVisualBoundsCache = [];
 		static readonly HashSet<int> failedMarkerTextureKeys = [];
 		static readonly HashSet<int> failedOutlineTextureKeys = [];
-		static Material outlineGeneratorMaterial;
+		static Material outlineSeedMaterial;
+		static Material outlineJumpFloodMaterial;
+		static Material outlineCompositeMaterial;
+		static Material markerCopyMaterial;
+		public static int GeneratedMarkerTextureCount => markerTextureCache.Count;
+		public static int GeneratedOutlineTextureCount => outlineTextureCache.Count;
 		const float defaultSilhouetteCutoff = 0.5f;
 		const int markerTextureGuardPixels = 2;
 		const int maxGeneratedTextureDimension = 4096;
@@ -93,11 +99,18 @@ namespace CameraPlus
 
 			ClearOutlineTextures();
 
-			if (outlineGeneratorMaterial != null)
-			{
-				MaterialAllocator.Destroy(outlineGeneratorMaterial);
-				outlineGeneratorMaterial = null;
-			}
+			DestroyMaterial(ref outlineSeedMaterial);
+			DestroyMaterial(ref outlineJumpFloodMaterial);
+			DestroyMaterial(ref outlineCompositeMaterial);
+			DestroyMaterial(ref markerCopyMaterial);
+		}
+
+		static void DestroyMaterial(ref Material material)
+		{
+			if (material == null)
+				return;
+			MaterialAllocator.Destroy(material);
+			material = null;
 		}
 
 		internal static void InvalidateOutlines()
@@ -406,16 +419,16 @@ namespace CameraPlus
 			var sourceHeight = sourceTexture.height;
 			if (sourceWidth <= 0 || sourceHeight <= 0)
 				throw new InvalidOperationException($"Invalid marker texture size {sourceWidth}x{sourceHeight}.");
-			if (Assets.OutlineMaskShader == null)
-				throw new InvalidOperationException("The OutlineMask shader is not loaded.");
+			if (Assets.MarkerCopyShader == null)
+				throw new InvalidOperationException("The marker copy shader is not loaded.");
 
 			if (sourceWidth > int.MaxValue - 2 * markerTextureGuardPixels || sourceHeight > int.MaxValue - 2 * markerTextureGuardPixels)
 				throw new InvalidOperationException($"Marker texture '{sourceTexture.name}' is too large.");
 			var width = sourceWidth + 2 * markerTextureGuardPixels;
 			var height = sourceHeight + 2 * markerTextureGuardPixels;
 			ValidateGeneratedTextureSize("marker", sourceTexture.name, width, height, maxMarkerTexturePixels);
-			outlineGeneratorMaterial ??= MaterialAllocator.Create(Assets.OutlineMaskShader);
-			outlineGeneratorMaterial.SetVector("_SourceUVScale", new Vector4((float)width / sourceWidth, (float)height / sourceHeight, 0f, 0f));
+			markerCopyMaterial ??= MaterialAllocator.Create(Assets.MarkerCopyShader);
+			markerCopyMaterial.SetVector("_SourceUVScale", new Vector4((float)width / sourceWidth, (float)height / sourceHeight, 0f, 0f));
 			var markerTexture = new RenderTexture(width, height, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Default)
 			{
 				name = $"{sourceTexture.name}-CameraPlusMarker",
@@ -426,11 +439,12 @@ namespace CameraPlus
 				autoGenerateMips = false
 			};
 
+			var previous = RenderTexture.active;
 			try
 			{
 				if (markerTexture.Create() == false)
 					throw new InvalidOperationException($"GPU creation failed for marker texture '{sourceTexture.name}' ({width}x{height}).");
-				Graphics.Blit(sourceTexture, markerTexture, outlineGeneratorMaterial, 3);
+				Graphics.Blit(sourceTexture, markerTexture, markerCopyMaterial);
 				return markerTexture;
 			}
 			catch
@@ -438,6 +452,10 @@ namespace CameraPlus
 				markerTexture.Release();
 				UnityEngine.Object.Destroy(markerTexture);
 				throw;
+			}
+			finally
+			{
+				RenderTexture.active = previous;
 			}
 		}
 
@@ -476,8 +494,8 @@ namespace CameraPlus
 			var sourceHeight = sourceTexture.height;
 			if (sourceWidth <= 0 || sourceHeight <= 0)
 				throw new InvalidOperationException($"Invalid marker texture size {sourceWidth}x{sourceHeight}.");
-			if (Assets.OutlineMaskShader == null)
-				throw new InvalidOperationException("The OutlineMask shader is not loaded.");
+			if (Assets.OutlineSeedShader == null || Assets.OutlineJumpFloodShader == null || Assets.OutlineCompositeShader == null)
+				throw new InvalidOperationException("The outline generation shaders are not loaded.");
 
 			outlineFactor = DotConfig.ClampOutlineFactor(outlineFactor);
 			var paddedScale = 1f + 2f * outlineFactor;
@@ -489,8 +507,12 @@ namespace CameraPlus
 			var height = (int)heightValue;
 			ValidateGeneratedTextureSize("outline", sourceTexture.name, width, height, maxOutlineTexturePixels);
 			var sourceUVScale = new Vector4((float)width / sourceWidth, (float)height / sourceHeight, 0f, 0f);
-			outlineGeneratorMaterial ??= MaterialAllocator.Create(Assets.OutlineMaskShader);
-			outlineGeneratorMaterial.SetVector("_SourceUVScale", sourceUVScale);
+			outlineSeedMaterial ??= MaterialAllocator.Create(Assets.OutlineSeedShader);
+			outlineJumpFloodMaterial ??= MaterialAllocator.Create(Assets.OutlineJumpFloodShader);
+			outlineCompositeMaterial ??= MaterialAllocator.Create(Assets.OutlineCompositeShader);
+			outlineSeedMaterial.SetVector("_SourceUVScale", sourceUVScale);
+			outlineJumpFloodMaterial.SetVector("_SourceUVScale", sourceUVScale);
+			outlineCompositeMaterial.SetVector("_SourceUVScale", sourceUVScale);
 			var previous = RenderTexture.active;
 			RenderTexture nearestA = null;
 			RenderTexture nearestB = null;
@@ -508,13 +530,13 @@ namespace CameraPlus
 				nearestB.filterMode = FilterMode.Point;
 				nearestB.wrapMode = TextureWrapMode.Clamp;
 
-				Graphics.Blit(sourceTexture, nearestA, outlineGeneratorMaterial, 0);
+				Graphics.Blit(sourceTexture, nearestA, outlineSeedMaterial);
 				var current = nearestA;
 				var next = nearestB;
 				for (var step = Mathf.NextPowerOfTwo(Mathf.Max(width, height)) / 2; step >= 1; step /= 2)
 				{
-					outlineGeneratorMaterial.SetFloat("_Step", step);
-					Graphics.Blit(current, next, outlineGeneratorMaterial, 1);
+					outlineJumpFloodMaterial.SetFloat("_Step", step);
+					Graphics.Blit(current, next, outlineJumpFloodMaterial);
 					(current, next) = (next, current);
 				}
 
@@ -529,8 +551,8 @@ namespace CameraPlus
 				};
 				if (outlineTexture.Create() == false)
 					throw new InvalidOperationException($"GPU creation failed for outline texture '{sourceTexture.name}' ({width}x{height}).");
-				outlineGeneratorMaterial.SetFloat("_OutlineFactor", outlineFactor);
-				Graphics.Blit(current, outlineTexture, outlineGeneratorMaterial, 2);
+				outlineCompositeMaterial.SetFloat("_OutlineFactor", outlineFactor);
+				Graphics.Blit(current, outlineTexture, outlineCompositeMaterial);
 				return outlineTexture;
 			}
 			catch

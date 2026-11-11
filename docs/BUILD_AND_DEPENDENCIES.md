@@ -1,108 +1,99 @@
-# Build And Dependencies
+# Build and dependencies
 
-## Build Command
-
-Run from the repository root:
+Run the normal build from the repository root:
 
 ```sh
-dotnet build Source/CameraPlus.csproj -c Release
+./scripts/build-quiet.sh -c Release
 ```
 
-The current project has no automated test project. Treat a clean build as the minimum check, then use in-game validation for camera, marker, label, and compatibility changes.
+The command builds the 1.7 gameplay DLL and matching development companion. It stages the public payload and creates `artifacts/CameraPlus.zip`.
+It verifies every packaged file against the source payload. It prints exactly `ok` after all requested steps succeed.
+Full output stays in ignored `artifacts/logs/`. Failure output names the failed step and log file.
 
-Local development builds also produce
-`artifacts/BridgeTools/CameraPlus/CameraPlus.BridgeTools.dll`. This companion
-contains development-only RimBridgeServer validation tools, including live
-readback of pawn marker targets and the animated edge-marker UI insets. Release builds set
-`BuildBridgeTools=false`, so the companion is not part of the public mod.
+To build locally without deployment, clear the inherited deployment setting:
 
-## Outputs
+```sh
+./scripts/build-quiet.sh -c Release -p:RIMWORLD_MOD_DIR=
+```
 
-Release builds write:
+The repository has no independent automated gameplay test project. Compilation and package checks do not prove runtime behavior.
+The development companion exposes `cameraplus/validate_render_targets` through GABS after a rendered RimWorld 1.7 launch.
+Its four regression cases check null and existing render targets after successful blits and injected blit failures.
+All four must preserve the original target. The test restores render state and removes its temporary Harmony patch.
+Before release, start a new game, run the live regression checks, and inspect startup errors.
 
-- `1.6/Assemblies/CameraPlus.dll`
+## Outputs and frozen content
 
-RimWorld 1.6 effects are built separately from `Originals/Effects-1.6` with
-Unity `2019.4.30f1`. Run **Assets > Export Camera+ 1.6 Effects** or invoke
-`CameraPlus16AssetBundles.BuildAll`; it writes distinct bundles to
-`1.6/Resources/{Win64,Linux,MacOS}/effects`.
+- `1.7/Assemblies/CameraPlus.dll`: active gameplay assembly.
+- `1.7/Assemblies/CrossPromotion.dll`: existing cross-promotion helper.
+- `artifacts/BridgeTools/CameraPlus/CameraPlus.BridgeTools.dll`: development companion.
+- `artifacts/package/CameraPlus/`: public staging folder.
+- `artifacts/CameraPlus.zip`: ZIP with metadata and version folders at its root, matching the previous release layout.
 
-Root `Resources` and `Originals/Effects` are frozen legacy content for RimWorld
-1.5 and earlier. The 1.6 exporter and runtime loader must never write to or load
-from those paths.
+The active projects target `net10.0` and AnyCPU. `global.json` pins SDK `10.0.400`.
+Builds leave `1.1` through `1.6`, shared resources, and previous Unity projects unchanged.
+`LoadFolders.xml` selects the appropriate assembly folder for each game version. RimWorld 1.7 loads marker shaders from native defs and GLSL in `1.7/`.
 
-The project also has a `CopyToRimworld` MSBuild target that runs when `RIMWORLD_MOD_DIR` is set. That target:
+Root `Resources`, `1.6/Resources`, `Originals/Effects`, and `Originals/Effects-1.6` remain frozen.
 
-- removes private `0Harmony.dll` copies and Finder `.DS_Store` metadata from the copied mod before packaging, so Harmony is supplied only by the declared Harmony dependency and the ZIP contains no local filesystem artifacts.
-- copies version folders, metadata, defs, languages, resources, sounds, textures, license, load folders, README, and README image assets into `$(RIMWORLD_MOD_DIR)\CameraPlus`.
-- copies the matching development companion into the sibling
-  `$(RIMWORLD_MOD_DIR)\..\BridgeTools\CameraPlus` folder.
-- zips that copied mod folder as `$(RIMWORLD_MOD_DIR)\CameraPlus.zip`.
+## Deployment
 
-On macOS with a Unix shell, MSBuild still prints Windows-style path separators in the target body because the project file uses backslashes.
+When `RIMWORLD_MOD_DIR` is set, the normal build also deploys the verified payload and ZIP.
+For macOS RimWorld 1.7, select the outer installation's `Mods` directory, beside `RimWorld.app`.
+The guard rejects the older `RimWorldMac.app/Mods` alias when it points at the same physical Mods directory.
 
-## Dependency Update Baseline
+Deployment acquires a global lock for the physical Mods directory and mod name. It then checks that RimWorld is stopped.
+For an existing install, it compares all files outside `1.7/`, `About/`, and `LoadFolders.xml` with the stage.
+If a frozen file is missing, changed, or unexpected, deployment fails before any install, ZIP, or companion write.
+Matching frozen files and directories stay in place. Their bytes, inode, and modification time remain unchanged.
+The installer replaces only `1.7/`, `About/`, and `LoadFolders.xml`. A fresh install receives the full staged payload.
+After that succeeds, it copies the ZIP to `Mods/CameraPlus.zip`.
+It copies the matching companion to the logical Mods directory's sibling `BridgeTools/CameraPlus` folder.
+It verifies deployed payload and ZIP bytes against source. It also compares the deployed companion with the current build.
 
-During this prep pass on 2026-05-15:
+For a public candidate, pass `-p:BuildBridgeTools=false` to the final build.
+The public payload always excludes companions, SDK assemblies, private Harmony copies, debug symbols, and Finder metadata.
+The build does not publish anything.
 
-- The project was pinned to `Krafs.Rimworld.Ref` `1.6.4518`.
-- NuGet reported `1.6.4633` as the latest stable package.
-- NuGet's flat-container index listed `1.6.4817-beta` as the latest package overall.
-- The project was updated to `Krafs.Rimworld.Ref` `1.6.4817-beta` to compile against the newest known RimWorld 1.6 API surface before the larger review.
-- `dotnet build Source/CameraPlus.csproj -c Release` succeeded after the update.
+Run disposable install regression checks after the local Release build:
 
-Primary package source:
+```sh
+./scripts/build-quiet.sh --test-install
+```
 
-- `https://www.nuget.org/packages/Krafs.Rimworld.Ref`
-- `https://api.nuget.org/v3-flatcontainer/krafs.rimworld.ref/index.json`
+These checks invoke the actual MSBuild install target in temporary directories under `artifacts/`.
+They verify frozen bytes, inode, and modification time, active-file and metadata updates, fresh installation, and rejection before writes.
+They do not use the real game installation or start RimWorld.
 
-## Package References
+## Dependencies
 
-Current top-level package references in `Source/CameraPlus.csproj`:
+The 1.7 port uses these pinned versions. Harmony references come from the public NuGet.org package.
+The companion uses published `RimBridgeServer.Sdk` `2.0.0` from NuGet.org.
 
-- `Brrainz.RimWorld.CrossPromotion` `1.1.2`
-- `Krafs.Rimworld.Ref` `1.6.4817-beta`
-- `Lib.Harmony` `2.3.6`, with `ExcludeAssets="runtime"`
-- `Microsoft.NETCore.Platforms` `7.0.4`
-- `Microsoft.NETFramework.ReferenceAssemblies.net472` `1.0.3`
-- `TaskPubliciser` `1.0.3`
+| Package | Version | Use |
+| --- | --- | --- |
+| `Krafs.Rimworld.Ref` | `1.7.4990-unstable` | Game reference assemblies for both projects |
+| `Lib.Harmony.Ref` | `3.0.0-rc.5` | Compile-time Harmony API |
+| `RimBridgeServer.Sdk` | `2.0.0` | Published companion SDK from NuGet.org, excluded from runtime output |
+| `TaskPubliciser` | `1.0.3` | Private build task |
+| `Brrainz.RimWorld.CrossPromotion` | `1.1.2` | Existing cross-promotion helper |
 
-`Lib.Harmony` is a compile-time package here. The runtime Harmony dependency is provided by the RimWorld Harmony mod declared in `About/About.xml`.
+The Harmony mod supplies runtime Harmony. The package reference does not ship a private Harmony DLL.
+No local SDK package or feed is required.
+`NuGet.Config` selects NuGet.org and excludes local package feeds.
+The public-only build can skip the companion with `-p:BuildBridgeTools=false`.
 
-## Publicised RimWorld Reference
+CrossPromotion has no newer published package. Its released assembly targets `net472`, so the project suppresses only its `NU1701` restore warning.
+This preserves the existing integration. It does not establish runtime compatibility with 1.7.
 
-`Source/CameraPlus.csproj` contains two custom targets:
+The publiciser reads `ref/net10.0/Assembly-CSharp.dll` and writes a private copy under each project's `obj/Publicised` directory.
+It does not rewrite the NuGet reference cache. This preserves the existing private-member access pattern without sharing generated references between builds.
 
-- `MyCode`, before `UpdateReferences`, publicises `$(PkgKrafs_Rimworld_Ref)\ref\net472\Assembly-CSharp.dll` into `Assembly-CSharp_publicised.dll`, then adds the publicised assembly as a reference.
-- `UpdateReferences`, after `ResolveLockFileReferences`, removes the original non-publicised `Assembly-CSharp.dll` reference.
+`Directory.Build.props` remains the version owner. The 1.7 candidate is `3.4.9.0`.
+The build automatically mirrors `ModVersion` into `About/About.xml` and `About/Manifest.xml` before packaging.
+Both projects also derive their assembly, file, package, and informational versions from `ModVersion`.
 
-This is central to the codebase. Many patches and helpers access non-public RimWorld members through the publicised assembly.
-
-## Version Metadata
-
-`Directory.Build.props` owns:
-
-- `ModName`
-- `ModFileName`
-- `Repository`
-- `ModVersion`
-- `ProjectGuid`
-
-The `PostBuildAction` target writes `ModVersion` into:
-
-- `About/About.xml` at `//ModMetaData/modVersion`
-- `About/Manifest.xml` at `//Manifest/version`
-
-## RimWorld Payload Files
-
-RimWorld loads common content from the root and per-version assemblies through `LoadFolders.xml`.
-
-Important payload directories:
-
-- `About`: RimWorld metadata, manifest, preview, Steam id.
-- `Defs`: sound defs for snapback.
-- `Languages`: keyed translations for settings and marker tags.
-- `Textures`: marker/editor UI textures loaded through `ContentFinder`.
-- `Sounds`: snapback audio clips.
-- `Resources`: frozen platform-specific Unity bundles for RimWorld 1.5 and earlier.
-- `1.6/Resources`: 1.6-only platform-specific Unity bundles.
+Native GLSL does not receive Unity’s `_MainTex_TexelSize` automatically.
+Outline shaders query `textureSize` directly for neighbor and antialias spacing.
+The 2026-10-31 combined-mod test regenerated marker/outline caches and passed
+the live CameraPlus checks after a restart.

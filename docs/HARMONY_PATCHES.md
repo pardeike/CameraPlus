@@ -6,7 +6,7 @@ This inventory is grouped by subsystem. It covers all current Harmony patches in
 
 | Target | File | Patch | Purpose | Risk |
 | --- | --- | --- | --- | --- |
-| `UIRoot_Entry.Init` | `Assets.cs` | Postfix | Loads platform asset bundle, initializes default marker rules, watches custom marker PNGs, and shows version notice. | Startup ordering, asset load failures, file watcher churn. |
+| `UIRoot_Entry.Init` | `Assets.cs` | Postfix | Resolves native marker shader defs, initializes default marker rules, watches custom marker PNGs, and shows version notice. | Startup ordering, shader def failures, file watcher churn. |
 | `World.FinalizeInit` | `CameraSettings.cs` | Postfix | Refreshes `CameraSettings.settings` to the current world's component. | Static pointer correctness after loading worlds. |
 | `Widgets.WidgetsOnGUI` | `CheckBoxPaintingObserver.cs` | Postfix | Observes RimWorld checkbox-painting state so the customization dialog can disable dragging while checkbox painting is active. | GUI event timing only. |
 

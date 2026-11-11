@@ -244,3 +244,15 @@ ModelManifest.xml
 # macOS
 .DS_Store
 __MACOSX/
+
+# Active Unity source GUIDs are part of the 1.7 project.
+!Originals/Effects-1.7/Assets/**/*.meta
+Originals/Effects-1.7/Library/
+Originals/Effects-1.7/Temp/
+Originals/Effects-1.7/Logs/
+Originals/Effects-1.7/UserSettings/
+Originals/Effects-1.7/Assets/AssetBundles/
+Originals/Effects-1.7/Assets/AssetBundles.meta
+
+# Python workflow caches
+__pycache__/

@@ -141,12 +141,12 @@ Use at least these scenarios before and after performance changes:
 Minimum verification after source changes:
 
 ```sh
-dotnet build Source/CameraPlus.csproj -c Release
+./scripts/build-quiet.sh -c Release -p:RIMWORLD_MOD_DIR=
 ```
 
 Runtime verification should include:
 
-- open game to main menu and confirm asset bundle load has no errors.
+- open the game to the main menu and confirm native marker shader defs resolve without errors.
 - load a save and test zoom-to-mouse, camera shake setting, zoom limits, and edge scrolling.
 - check map markers and edge markers at several zoom levels.
 - open marker-rule editor, change a rule, and verify it takes effect immediately.

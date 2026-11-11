@@ -5,6 +5,7 @@ using System.Linq;
 using UnityEngine;
 using UnityEngine.Rendering;
 using Verse;
+using ShaderRegistry = Waylith.Rendering.ShaderRegistry;
 using static CameraPlus.CameraPlusMain;
 using SystemFileSystemWatcher = global::System.IO.FileSystemWatcher;
 
@@ -42,35 +43,25 @@ namespace CameraPlus
 
 		static bool initialized = false;
 		static Shader borderedShader;
-		static Shader outlineMaskShader;
+		static Shader outlineSeedShader;
+		static Shader outlineJumpFloodShader;
+		static Shader outlineCompositeShader;
+		static Shader markerCopyShader;
 
 		[HarmonyPatch(typeof(UIRoot_Entry), nameof(UIRoot_Entry.Init))]
 		[HarmonyPostfix]
-		public static void LoadAssetBundle()
+		public static void LoadShaders()
 		{
 			if (initialized)
 				return;
 
 			CameraSettings.InitDefaultDefaults();
 
-			var arch = "Win64";
-			var platform = Application.platform;
-			if (platform == RuntimePlatform.LinuxEditor || platform == RuntimePlatform.LinuxPlayer)
-				arch = "Linux";
-			if (platform == RuntimePlatform.OSXEditor || platform == RuntimePlatform.OSXPlayer)
-				arch = "MacOS";
-
-			var me = LoadedModManager.GetMod<CameraPlusMain>();
-			Log.Message($"CameraPlus: Found mod at {me.Content.RootDir}");
-			var path = Path.Combine(me.Content.RootDir, "1.6", "Resources", arch, "effects");
-			var assets = AssetBundle.LoadFromFile(path);
-
-			borderedShader = assets.LoadAsset<Shader>("Bordered");
-			if (borderedShader == null)
-				Log.Error("Cannot load Bordered shader from asset bundle.");
-			outlineMaskShader = assets.LoadAsset<Shader>("OutlineMask");
-			if (outlineMaskShader == null)
-				Log.Error("Cannot load OutlineMask shader from asset bundle.");
+			borderedShader = DefDatabase<ShaderDef>.GetNamed("CameraPlusBordered").Shader;
+			outlineSeedShader = DefDatabase<ShaderDef>.GetNamed("CameraPlusOutlineSeed").Shader;
+			outlineJumpFloodShader = DefDatabase<ShaderDef>.GetNamed("CameraPlusOutlineJumpFlood").Shader;
+			outlineCompositeShader = DefDatabase<ShaderDef>.GetNamed("CameraPlusOutlineComposite").Shader;
+			markerCopyShader = DefDatabase<ShaderDef>.GetNamed("CameraPlusMarkerCopy").Shader;
 
 			previewMaterial = MaterialAllocator.Create(borderedShader);
 			previewMaterial.SetTexture("_MainTex", innerColonistTexture);
@@ -133,6 +124,11 @@ namespace CameraPlus
 		}
 
 		public static Shader BorderedShader => borderedShader;
-		public static Shader OutlineMaskShader => outlineMaskShader;
+		public static Shader OutlineSeedShader => outlineSeedShader;
+		public static Shader OutlineJumpFloodShader => outlineJumpFloodShader;
+		public static Shader OutlineCompositeShader => outlineCompositeShader;
+		public static Shader MarkerCopyShader => markerCopyShader;
+		public static bool IsNativeShaderRegistered(string defName)
+			=> ShaderRegistry.TryResolve(defName, out _);
 	}
 }

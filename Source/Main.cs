@@ -28,7 +28,7 @@ namespace CameraPlus
 			Settings = GetSettings<CameraPlusSettings>();
 
 			var harmony = new Harmony("net.pardeike.rimworld.mod.camera+");
-			harmony.PatchAll();
+			harmony.PatchAll(typeof(CameraPlusMain).Assembly);
 
 			CrossPromotion.Install(76561197973010050);
 		}
