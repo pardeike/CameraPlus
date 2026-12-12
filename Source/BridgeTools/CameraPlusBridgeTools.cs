@@ -218,6 +218,7 @@ namespace CameraPlus.BridgeTools
 			var markerCaches = ValidateMarkerCaches();
 			var shortcuts = ValidateShortcuts();
 			var shiftZoom = ValidateShiftZoom();
+			var zoomAnchor = ValidateZoomAnchor();
 			var obsoleteSettings = ValidateObsoleteSettings();
 
 			return new
@@ -230,6 +231,7 @@ namespace CameraPlus.BridgeTools
 					&& markerCaches.success
 					&& shortcuts.success
 					&& shiftZoom.success
+					&& zoomAnchor.success
 					&& obsoleteSettings.success,
 				modVersion = typeof(CameraPlusMain).Assembly.GetName().Version?.ToString() ?? string.Empty,
 				mapId = Find.CurrentMap.uniqueID,
@@ -241,6 +243,7 @@ namespace CameraPlus.BridgeTools
 				markerCaches,
 				shortcuts,
 				shiftZoom,
+				zoomAnchor,
 				obsoleteSettings
 			};
 		}
@@ -669,6 +672,54 @@ namespace CameraPlus.BridgeTools
 			return new ValidationCase(
 				emptyDisabled && oneModifierEnabled && copyExplainsDisabled && copyExplainsConflict,
 				new { emptyDisabled, oneModifierEnabled, copyExplainsDisabled, copyExplainsConflict, disabledNote, conflictNote });
+		}
+
+		// Simulate a pick on a different floor after zooming, without a dependency on a floor mod.
+		static void OffsetPick(ref Vector3 __result) => __result.x += Current.cameraDriverInt.rootSize;
+
+		static ValidationCase ValidateZoomAnchor()
+		{
+			var driver = Current.cameraDriverInt;
+			var settings = CameraPlusMain.Settings;
+			var originalPos = driver.rootPos;
+			var originalSize = driver.rootSize;
+			var originalZoom = settings.zoomToMouse;
+			var pick = AccessTools.Method(typeof(UI), nameof(UI.MouseMapPosition));
+			var harmony = new Harmony("net.pardeike.cameraplus.zoom-test");
+			var zoom = AccessTools.Method(typeof(CameraDriver_Update_Patch), "SetRootSize")
+				.CreateDelegate<Action<CameraDriver, float>>();
+			try
+			{
+				harmony.Patch(pick, postfix: new HarmonyMethod(typeof(CameraPlusBridgeTools), nameof(OffsetPick)));
+				driver.rootSize = 20f;
+				driver.ApplyPositionToGameObject();
+				var mouse = UI.MousePositionOnUI;
+				var anchor = UI.UIToMapPosition(mouse);
+				var pickOffset = UI.MouseMapPosition().x - anchor.x;
+				settings.zoomToMouse = true;
+				float ZoomError(float size)
+				{
+					zoom(driver, size);
+					driver.ApplyPositionToGameObject();
+					return (UI.UIToMapPosition(mouse) - anchor).magnitude;
+				}
+				var zoomOut = ZoomError(30f);
+				var zoomIn = ZoomError(20f);
+				settings.zoomToMouse = false;
+				var center = driver.rootPos;
+				zoom(driver, 30f);
+				var centered = driver.rootPos == center && driver.rootSize == 30f;
+				return new ValidationCase(Approximately(pickOffset, 20f) && zoomOut < 0.001f && zoomIn < 0.001f && centered,
+					new { pickOffset, zoomOut, zoomIn, centered });
+			}
+			finally
+			{
+				harmony.Unpatch(pick, HarmonyPatchType.Postfix, harmony.Id);
+				settings.zoomToMouse = originalZoom;
+				driver.rootPos = originalPos;
+				driver.rootSize = originalSize;
+				driver.ApplyPositionToGameObject();
+			}
 		}
 
 		static ValidationCase ValidateShiftZoom()
