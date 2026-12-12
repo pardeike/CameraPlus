@@ -66,10 +66,12 @@ namespace CameraPlus
 			if (driver.rootSize != rootSize)
 			{
 				driver.ApplyPositionToGameObject();
-				var oldMousePos = FastUI.MouseMapPosition;
+				// Anchor zoom to the camera plane even when a mod picks objects on another floor.
+				var mouse = UI.MousePositionOnUI;
+				var oldMousePos = UI.UIToMapPosition(mouse);
 				driver.rootSize = rootSize;
 				driver.ApplyPositionToGameObject();
-				driver.rootPos += oldMousePos - UI.MouseMapPosition(); // dont use FastUI.MouseMapPosition here
+				driver.rootPos += oldMousePos - UI.UIToMapPosition(mouse);
 			}
 		}
 
