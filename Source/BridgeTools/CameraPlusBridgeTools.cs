@@ -214,6 +214,8 @@ namespace CameraPlus.BridgeTools
 			var labels = ValidateLabels();
 			var floatingText = ValidateFloatingText();
 			var deadPawns = ValidateDeadPawns();
+			var defaults = new CameraPlusSettings();
+			var fixedUI = defaults.edgeIndicators && !defaults.indentVanillaUIForEdgeMarkers;
 			var animalEdges = ValidateAnimalEdges();
 			var markerCaches = ValidateMarkerCaches();
 			var shortcuts = ValidateShortcuts();
@@ -227,6 +229,7 @@ namespace CameraPlus.BridgeTools
 					&& labels.success
 					&& floatingText.success
 					&& deadPawns.success
+					&& fixedUI
 					&& animalEdges.success
 					&& markerCaches.success
 					&& shortcuts.success
@@ -239,6 +242,7 @@ namespace CameraPlus.BridgeTools
 				labels,
 				floatingText,
 				deadPawns,
+				fixedUI,
 				animalEdges,
 				markerCaches,
 				shortcuts,

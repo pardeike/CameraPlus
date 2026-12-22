@@ -36,7 +36,7 @@ The projects pin `Krafs.Rimworld.Ref` `1.7.4990-unstable` and the public `Lib.Ha
 The companion uses published `RimBridgeServer.Sdk` `2.0.0` from NuGet.org.
 No local SDK package or feed is required. Keep the SDK excluded from runtime output.
 
-`Directory.Build.props` owns `ModVersion`, currently `3.4.9.0`.
+`Directory.Build.props` owns `ModVersion`.
 The normal build automatically mirrors it into `About/About.xml` and `About/Manifest.xml` before packaging.
 
 `global.json` pins .NET SDK `10.0.400`. Publicised game references stay in each project's `obj/Publicised` directory.

@@ -33,6 +33,7 @@
 	<IncludeNotTamedAnimals>Ungezähmte Tiere einschließen</IncludeNotTamedAnimals>
 	<ZoomToMouse>Zoom auf Maus</ZoomToMouse>
 	<DisableCameraShake>Kamerawackeln deaktivieren</DisableCameraShake>
+	<SuppressFloatingText>Schwebende Texte beim Herauszoomen ausblenden</SuppressFloatingText>
 	<MouseRevealsLabels>Maus enthüllt Schilder{0}</MouseRevealsLabels>
 	<EdgeIndicators>Kantenindikatoren{0}</EdgeIndicators>
 	<IndentVanillaUIForEdgeMarkers>RimWorld-Oberfläche von Randmarkern freihalten</IndentVanillaUIForEdgeMarkers>
@@ -68,6 +69,8 @@
 	<SettingsGroup_AdvancedActions>Erweiterte Aktionen</SettingsGroup_AdvancedActions>
 	<SettingsHelp_Title>Hilfe</SettingsHelp_Title>
 	<SettingsHelp_About>{0}</SettingsHelp_About>
+	<SettingsNote_ShortcutDisabled>Deaktiviert: Wähle mindestens eine Zusatztaste.</SettingsNote_ShortcutDisabled>
+	<SettingsNote_LoadSaveShortcutConflict>Laden und Speichern verwenden dieselben Zusatztasten.</SettingsNote_LoadSaveShortcutConflict>
 	<SettingsNote_OverriddenByRule>Durch {0} Regel überschrieben.</SettingsNote_OverriddenByRule>
 	<SettingsNote_OverriddenByRules>Durch {0} Regeln überschrieben.</SettingsNote_OverriddenByRules>
 	<SettingsNote_RequiresCameraMarkers>Benötigt einen Camera+ Markerstil.</SettingsNote_RequiresCameraMarkers>
@@ -123,6 +126,7 @@
 	<SettingsHelp_ZoomToMouse>Hält den Kartenpunkt unter dem Cursor beim Zoomen stabil.&#10;&#10;So lassen sich bestimmte Bauern, Gebäude oder Ereignisse leichter prüfen, ohne die Kamera ständig neu zu zentrieren.</SettingsHelp_ZoomToMouse>
 	<SettingsHelp_DisableCameraShake>Unterdrückt Vanilla-Kamerawackel-Ereignisse.&#10;&#10;Das betrifft nur Kamerabewegung; visuelle Effekte in der Welt werden nicht entfernt.</SettingsHelp_DisableCameraShake>
 	<SettingsHelp_SoundNearness>Mischt den Audio-Listener zurück zur nahen RimWorld-Kameraposition für Geräusche.&#10;&#10;Erhöhen Sie den Wert, wenn lokale Ereignisse bei weitem Zoom zu entfernt klingen.</SettingsHelp_SoundNearness>
+	<SettingsHelp_SuppressFloatingText>Blendet schwebende Texte wie Schadenswerte und Ereignismeldungen auf der Karte aus. Nur auf der höchsten Zoomstufe von RimWorld bleiben sie sichtbar.&#10;&#10;Mit „Maus enthüllt Schilder“ erscheinen auch schwebende Texte in der Nähe des Mauszeigers. Schalte das Ausblenden aus, um alle Texte zu sehen.</SettingsHelp_SuppressFloatingText>
 	<SettingsHelp_MouseRevealsLabels>Wenn Schilder durch Zoom versteckt sind, können Schilder nahe der Maus vorübergehend zurückkehren.&#10;&#10;Bei Bauernmarkern verhindert dies auch, dass der Bauer unter dem Cursor durch seinen Marker ersetzt wird, damit schnelle Inspektion natürlich bleibt.</SettingsHelp_MouseRevealsLabels>
 	<SettingsHelp_HidePawnLabelBelow>Bauern-Schilder werden ausgeblendet, sobald Kartenzellen kleiner als diese Pixelzahl am Bildschirm sind.&#10;&#10;Höhere Werte blenden beim Herauszoomen früher aus. Bauern-Schilder können auch verschwinden, wenn Als Marker unter beginnt, Körper durch Marker zu ersetzen.</SettingsHelp_HidePawnLabelBelow>
 	<SettingsHelp_HideThingLabelBelow>Stapel-Schilder werden ausgeblendet, sobald Kartenzellen kleiner als diese Pixelzahl am Bildschirm sind.&#10;&#10;Nutzen Sie einen höheren Wert, wenn Gegenstandsschilder bei weitem Zoom den Bildschirm dominieren. Das ist unabhängig vom Bauern-Markerstil, sobald Camera+-Marker aktiv sind.</SettingsHelp_HideThingLabelBelow>

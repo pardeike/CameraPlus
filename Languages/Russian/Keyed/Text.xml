@@ -33,6 +33,7 @@
 	<IncludeNotTamedAnimals>Включить не прирученных животных</IncludeNotTamedAnimals>
 	<ZoomToMouse>Масштабировать к мыши</ZoomToMouse>
 	<DisableCameraShake>Отключить тряску камеры</DisableCameraShake>
+	<SuppressFloatingText>Скрывать всплывающий текст при отдалении</SuppressFloatingText>
 	<MouseRevealsLabels>Мышь показывает метки{0}</MouseRevealsLabels>
 	<EdgeIndicators>Краевые индикаторы{0}</EdgeIndicators>
 	<IndentVanillaUIForEdgeMarkers>Не перекрывать интерфейс RimWorld краевыми маркерами</IndentVanillaUIForEdgeMarkers>
@@ -68,6 +69,8 @@
 	<SettingsGroup_AdvancedActions>Доп. действия</SettingsGroup_AdvancedActions>
 	<SettingsHelp_Title>Справка</SettingsHelp_Title>
 		<SettingsHelp_About>{0}</SettingsHelp_About>
+		<SettingsNote_ShortcutDisabled>Отключено. Выберите хотя бы одну клавишу-модификатор.</SettingsNote_ShortcutDisabled>
+		<SettingsNote_LoadSaveShortcutConflict>Для загрузки и сохранения выбраны одинаковые клавиши-модификаторы.</SettingsNote_LoadSaveShortcutConflict>
 		<SettingsNote_OverriddenByRule>Переопределено {0} правилом.</SettingsNote_OverriddenByRule>
 		<SettingsNote_OverriddenByRules>Переопределено {0} правилами.</SettingsNote_OverriddenByRules>
 		<SettingsNote_RequiresCameraMarkers>Требуется стиль маркеров Camera+.</SettingsNote_RequiresCameraMarkers>
@@ -123,6 +126,7 @@
 		<SettingsHelp_ZoomToMouse>Удерживает точку карты под курсором стабильной при масштабировании.&#10;&#10;Так проще осматривать конкретную пешку, постройку или событие без постоянного повторного центрирования камеры.</SettingsHelp_ZoomToMouse>
 		<SettingsHelp_DisableCameraShake>Подавляет стандартные события тряски камеры.&#10;&#10;Это влияет только на движение камеры; визуальные эффекты, рисуемые в мире, не удаляются.</SettingsHelp_DisableCameraShake>
 		<SettingsHelp_SoundNearness>Смешивает слушатель звука обратно к ближней позиции звука камеры RimWorld.&#10;&#10;Увеличивайте, если при отдалении локальные события звучат слишком далеко.</SettingsHelp_SoundNearness>
+		<SettingsHelp_SuppressFloatingText>Скрывает всплывающий текст на карте, включая урон и сообщения о событиях, кроме режима максимального приближения RimWorld.&#10;&#10;Если включена настройка «Мышь показывает метки», рядом с курсором также появляется всплывающий текст. Отключите скрытие, чтобы всегда видеть весь текст.</SettingsHelp_SuppressFloatingText>
 		<SettingsHelp_MouseRevealsLabels>Когда метки скрыты масштабом, метки рядом с мышью могут временно возвращаться.&#10;&#10;Для маркеров пешек это также не дает пешке под курсором замениться своим маркером, поэтому быстрый осмотр остается естественным.</SettingsHelp_MouseRevealsLabels>
 		<SettingsHelp_HidePawnLabelBelow>Метки пешек скрываются, когда клетки карты становятся меньше этого числа экранных пикселей.&#10;&#10;Большие значения скрывают раньше при отдалении. Метки пешек также могут исчезать, когда «Показывать как маркер ниже» начинает заменять тела маркерами.</SettingsHelp_HidePawnLabelBelow>
 		<SettingsHelp_HideThingLabelBelow>Метки стопок скрываются, когда клетки карты становятся меньше этого числа экранных пикселей.&#10;&#10;Используйте большее значение, если метки предметов захватывают экран на дальнем масштабе. Это не зависит от стиля маркеров пешек, когда отрисовка маркеров Camera+ активна.</SettingsHelp_HideThingLabelBelow>

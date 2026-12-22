@@ -29,7 +29,7 @@ namespace CameraPlus
 		public bool mouseOverShowsLabels = true;
 		public bool suppressFloatingText = true;
 		public bool edgeIndicators = true;
-		public bool indentVanillaUIForEdgeMarkers = true;
+		public bool indentVanillaUIForEdgeMarkers;
 		public bool pawnColoredEdgeIndicators = true;
 		public LabelStyle customNameStyle = LabelStyle.AnimalsDifferent;
 		public bool includeNotTamedAnimals = true;

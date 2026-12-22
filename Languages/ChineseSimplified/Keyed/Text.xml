@@ -33,6 +33,7 @@
 	<IncludeNotTamedAnimals>包括未驯服的动物</IncludeNotTamedAnimals>
 	<ZoomToMouse>缩放至鼠标</ZoomToMouse>
 	<DisableCameraShake>禁用相机抖动</DisableCameraShake>
+	<SuppressFloatingText>拉远镜头时隐藏浮动文字</SuppressFloatingText>
 	<MouseRevealsLabels>鼠标显示标签{0}</MouseRevealsLabels>
 	<EdgeIndicators>边缘指示器{0}</EdgeIndicators>
 	<IndentVanillaUIForEdgeMarkers>避免边缘标记遮挡 RimWorld 界面</IndentVanillaUIForEdgeMarkers>
@@ -68,6 +69,8 @@
 	<SettingsGroup_AdvancedActions>高级操作</SettingsGroup_AdvancedActions>
 	<SettingsHelp_Title>帮助</SettingsHelp_Title>
 	<SettingsHelp_About>{0}</SettingsHelp_About>
+	<SettingsNote_ShortcutDisabled>已禁用。请至少选择一个修饰键。</SettingsNote_ShortcutDisabled>
+	<SettingsNote_LoadSaveShortcutConflict>加载和保存使用了相同的修饰键。</SettingsNote_LoadSaveShortcutConflict>
 	<SettingsNote_OverriddenByRule>被 {0} 条规则覆盖。</SettingsNote_OverriddenByRule>
 	<SettingsNote_OverriddenByRules>被 {0} 条规则覆盖。</SettingsNote_OverriddenByRules>
 	<SettingsNote_RequiresCameraMarkers>需要 Camera+ 标记样式。</SettingsNote_RequiresCameraMarkers>
@@ -123,6 +126,7 @@
 	<SettingsHelp_ZoomToMouse>缩放时保持光标下的地图点稳定。&#10;&#10;这样更容易检查特定小人、建筑或事件，而无需反复重新居中。</SettingsHelp_ZoomToMouse>
 	<SettingsHelp_DisableCameraShake>抑制原版镜头震动事件。&#10;&#10;这只影响镜头移动；不会移除世界中绘制的视觉效果。</SettingsHelp_DisableCameraShake>
 	<SettingsHelp_SoundNearness>将音频监听器混合回 RimWorld 近镜头声音位置。&#10;&#10;远缩放游玩让本地事件听起来太远时可提高它。</SettingsHelp_SoundNearness>
+	<SettingsHelp_SuppressFloatingText>除非镜头拉到 RimWorld 的最近距离，否则隐藏地图上的浮动文字，包括伤害数值和事件提示。&#10;&#10;开启“鼠标显示标签”后，鼠标附近的浮动文字也会显示。关闭隐藏功能即可始终显示所有浮动文字。</SettingsHelp_SuppressFloatingText>
 	<SettingsHelp_MouseRevealsLabels>当标签因缩放而隐藏时，鼠标附近的标签可临时恢复。&#10;&#10;对于小人标记，这也会让光标下的小人不被标记替换，使快速检查保持自然。</SettingsHelp_MouseRevealsLabels>
 	<SettingsHelp_HidePawnLabelBelow>当地图单元格在屏幕上小于此像素数时隐藏小人标签。&#10;&#10;数值越高，缩小时越早隐藏。小人标签也可能在“低于此大小显示为标记”开始用标记替换身体时消失。</SettingsHelp_HidePawnLabelBelow>
 	<SettingsHelp_HideThingLabelBelow>当地图单元格在屏幕上小于此像素数时隐藏物品堆标签。&#10;&#10;如果远缩放时物品标签占满屏幕，可使用较高数值。一旦 Camera+ 标记渲染启用，它独立于小人标记样式。</SettingsHelp_HideThingLabelBelow>

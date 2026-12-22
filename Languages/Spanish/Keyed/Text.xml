@@ -33,6 +33,7 @@
 	<IncludeNotTamedAnimals>Incluir animales no domesticados</IncludeNotTamedAnimals>
 	<ZoomToMouse>Zoom al ratón</ZoomToMouse>
 	<DisableCameraShake>Desactivar el movimiento de la cámara</DisableCameraShake>
+	<SuppressFloatingText>Ocultar el texto flotante al alejar la cámara</SuppressFloatingText>
 	<MouseRevealsLabels>El ratón revela etiquetas{0}</MouseRevealsLabels>
 	<EdgeIndicators>Indicadores de borde{0}</EdgeIndicators>
 	<IndentVanillaUIForEdgeMarkers>Mantener la interfaz de RimWorld libre de marcadores de borde</IndentVanillaUIForEdgeMarkers>
@@ -68,6 +69,8 @@
 	<SettingsGroup_AdvancedActions>Acciones avanzadas</SettingsGroup_AdvancedActions>
 	<SettingsHelp_Title>Ayuda</SettingsHelp_Title>
 		<SettingsHelp_About>{0}</SettingsHelp_About>
+		<SettingsNote_ShortcutDisabled>Desactivado. Elige al menos una tecla modificadora.</SettingsNote_ShortcutDisabled>
+		<SettingsNote_LoadSaveShortcutConflict>Cargar y guardar usan las mismas teclas modificadoras.</SettingsNote_LoadSaveShortcutConflict>
 		<SettingsNote_OverriddenByRule>Sobrescrito por {0} regla.</SettingsNote_OverriddenByRule>
 		<SettingsNote_OverriddenByRules>Sobrescrito por {0} reglas.</SettingsNote_OverriddenByRules>
 		<SettingsNote_RequiresCameraMarkers>Requiere un estilo de marcador Camera+.</SettingsNote_RequiresCameraMarkers>
@@ -123,6 +126,7 @@
 		<SettingsHelp_ZoomToMouse>Mantiene estable el punto del mapa bajo el cursor al hacer zoom.&#10;&#10;Así es más fácil inspeccionar un peón, edificio o evento concreto sin volver a centrar la cámara repetidamente.</SettingsHelp_ZoomToMouse>
 		<SettingsHelp_DisableCameraShake>Suprime los eventos de temblor de cámara vanilla.&#10;&#10;Esto solo afecta al movimiento de cámara; no elimina efectos visuales dibujados dentro del mundo.</SettingsHelp_DisableCameraShake>
 		<SettingsHelp_SoundNearness>Mezcla el oyente de audio de vuelta hacia la posición de sonido de cámara cercana de RimWorld.&#10;&#10;Auméntalo cuando jugar con zoom alejado haga que los eventos locales suenen demasiado distantes.</SettingsHelp_SoundNearness>
+		<SettingsHelp_SuppressFloatingText>Oculta el texto flotante del mapa, como las cifras de daño y los avisos de eventos, salvo en el nivel de máximo acercamiento de RimWorld.&#10;&#10;Con «El ratón revela etiquetas», también se muestra el texto flotante cerca del cursor. Desactiva la ocultación para ver siempre todo el texto.</SettingsHelp_SuppressFloatingText>
 		<SettingsHelp_MouseRevealsLabels>Cuando las etiquetas están ocultas por el zoom, las etiquetas cerca del ratón pueden volver temporalmente.&#10;&#10;Para marcadores de peones, esto también evita que el peón bajo el cursor sea reemplazado por su marcador, para que la inspección rápida siga siendo natural.</SettingsHelp_MouseRevealsLabels>
 		<SettingsHelp_HidePawnLabelBelow>Las etiquetas de peones se ocultan cuando las celdas del mapa se vuelven menores que este número de píxeles en pantalla.&#10;&#10;Los valores más altos ocultan antes al alejar. Las etiquetas de peones también pueden desaparecer cuando «Mostrar como marcador debajo de» empieza a reemplazar cuerpos por marcadores.</SettingsHelp_HidePawnLabelBelow>
 		<SettingsHelp_HideThingLabelBelow>Las etiquetas de pilas se ocultan cuando las celdas del mapa se vuelven menores que este número de píxeles en pantalla.&#10;&#10;Usa un valor más alto cuando las etiquetas de objetos dominen la pantalla con zoom lejano. Esto es independiente del estilo de marcador de peones una vez activo el renderizado de marcadores de Camera+.</SettingsHelp_HideThingLabelBelow>
