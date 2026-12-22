@@ -29,11 +29,11 @@
 	<InsectTag>Insecte</InsectTag>
 	<NotInsectTag>Pas un insecte</NotInsectTag>
 
-	<MechanoidTag>Méchanoïde</MechanoidTag>
-	<NotMechanoidTag>Pas un méchanoïde</NotMechanoidTag>
+	<MechanoidTag>Mécanoïde</MechanoidTag>
+	<NotMechanoidTag>Pas un mécanoïde</NotMechanoidTag>
 
-	<Mechanitor>Mécaniteur</Mechanitor>
-	<NotMechanitor>Pas un mécaniteur</NotMechanitor>
+	<Mechanitor>Méchanitor</Mechanitor>
+	<NotMechanitor>Pas un méchanitor</NotMechanitor>
 
 	<MutantTag>Mutant</MutantTag>
 	<NotMutantTag>Pas un mutant</NotMutantTag>
@@ -44,8 +44,8 @@
 	<PrisonerTag>Prisonnier</PrisonerTag>
 	<NotPrisonerTag>Pas un prisonnier</NotPrisonerTag>
 
-	<ShamblerTag>Traînard</ShamblerTag>
-	<NotShamblerTag>Pas un traînard</NotShamblerTag>
+	<ShamblerTag>Zombie</ShamblerTag>
+	<NotShamblerTag>Pas un zombie</NotShamblerTag>
 
 	<SlaveTag>Esclave</SlaveTag>
 	<NotSlaveTag>Pas un esclave</NotSlaveTag>
@@ -88,8 +88,8 @@
 	<DeadTag>Mort</DeadTag>
 	<NotDeadTag>Vivant</NotDeadTag>
 
-	<DeathrestingTag>Repos mortuaire</DeathrestingTag>
-	<NotDeathrestingTag>Pas en repos mortuaire</NotDeathrestingTag>
+	<DeathrestingTag>Repos de la mort</DeathrestingTag>
+	<NotDeathrestingTag>Pas en repos de la mort</NotDeathrestingTag>
 
 	<DownedTag>À terre</DownedTag>
 	<NotDownedTag>Pas à terre</NotDownedTag>
@@ -133,8 +133,8 @@
 	<MeleeTag>Mêlée</MeleeTag>
 	<NotMeleeTag>Pas de mêlée</NotMeleeTag>
 
-	<MentalTag>Crise de nerfs</MentalTag>
-	<NotMentalTag>Pas en crise de nerfs</NotMentalTag>
+	<MentalTag>En crise mentale</MentalTag>
+	<NotMentalTag>Pas en crise mentale</NotMentalTag>
 
 	<ModdedTag>Modifié</ModdedTag>
 	<NotModdedTag>Vanille</NotModdedTag>
@@ -145,8 +145,8 @@
 	<PlayerFactionTag>Faction du joueur</PlayerFactionTag>
 	<NotPlayerFactionTag>Pas la faction du joueur</NotPlayerFactionTag>
 
-	<PredatorHuntTag>Chasse prédateur</PredatorHuntTag>
-	<NotPredatorHuntTag>Ne chasse pas</NotPredatorHuntTag>
+	<PredatorHuntTag>Chasse en prédateur</PredatorHuntTag>
+	<NotPredatorHuntTag>Ne chasse pas en prédateur</NotPredatorHuntTag>
 
 	<SelfShutdownTag>Arrêt</SelfShutdownTag>
 	<NotSelfShutdownTag>Pas à l'arrêt</NotSelfShutdownTag>
@@ -171,7 +171,7 @@
 	<NotHediffTag>Pas d'affliction</NotHediffTag>
 
 	<ApparelTag>Vêtements</ApparelTag>
-	<NotApparelTag>Pas de vêtements</NotApparelTag>
+	<NotApparelTag>Pas un vêtement</NotApparelTag>
 
 	<InventoryTag>Inventaire</InventoryTag>
 	<NotInventoryTag>Pas d'inventaire</NotInventoryTag>
