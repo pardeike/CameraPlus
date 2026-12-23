@@ -11,15 +11,16 @@ Start here before making non-trivial changes:
 
 ## Working Rules
 
-- Run `./scripts/build-quiet.sh -c Release` after C# or dependency changes. It builds the main DLL, companion, staged payload, and verified ZIP.
-- For local verification without deployment, pass `-p:RIMWORLD_MOD_DIR=`.
+- Run `env -u RIMWORLD_MOD_DIR ./scripts/build-quiet.sh` for the local Release build and all checks. It never deploys.
+- Set `RIMWORLD_MOD_DIR` to the RimWorld 1.7 `Mods` directory to also deploy and create the ZIP. A running game stops the deployment.
+- The command prints `ok`, or the failed step and the log path.
+- The local build writes the verified `artifacts/CameraPlus.zip` and tests the installer in disposable folders.
 - Active gameplay and companion projects target RimWorld 1.7, `net10.0`, and AnyCPU. The main output is `1.7/Assemblies/CameraPlus.dll`.
-- Every successful build produces `artifacts/CameraPlus.zip`. If `RIMWORLD_MOD_DIR` is set, the build also deploys the verified payload and ZIP.
-- Deployment uses a global lock and refuses a running game. For macOS 1.7, select the outer installation `Mods` directory.
+- Keep `scripts/rimworld_deploy_guard.py` as rendered from the steam-mods template. `scripts/install_payload.py` owns the installation rules.
+- For macOS 1.7, select the outer installation `Mods` directory.
 - For an existing install, compare every file outside `1.7/`, `About/`, and `LoadFolders.xml` with the stage before writing anything.
 - If any frozen file is missing, changed, or unexpected, fail without changing the install, ZIP, or companion.
 - Preserve matching frozen files and directories in place, including inode and modification time. Replace only the active folder and metadata.
-- Run `./scripts/build-quiet.sh --test-install` for disposable install regression checks after a local Release build.
 - The companion deploys to the selected Mods directory's sibling `BridgeTools/CameraPlus`. It never enters the public ZIP.
 - Do not remove older version folders (`1.1` through `1.6`) unless the release packaging strategy is changed deliberately. `LoadFolders.xml` still points RimWorld at the per-version folders.
 - Treat `1.1` through `1.6`, root `Resources`, `Originals/Effects`, and `Originals/Effects-1.6` as frozen content. Preserve their DLLs and resources.

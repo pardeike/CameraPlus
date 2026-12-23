@@ -141,7 +141,7 @@ Use at least these scenarios before and after performance changes:
 Minimum verification after source changes:
 
 ```sh
-./scripts/build-quiet.sh -c Release -p:RIMWORLD_MOD_DIR=
+env -u RIMWORLD_MOD_DIR ./scripts/build-quiet.sh
 ```
 
 Runtime verification should include:

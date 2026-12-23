@@ -63,7 +63,7 @@ def verify_package(repository, payload=None, archive=None):
 
 if __name__ == "__main__":
     try:
-        verify_package(Path(__file__).resolve().parent.parent)
+        verify_package(Path(__file__).resolve().parent.parent, *map(Path, sys.argv[1:]))
     except (OSError, ValueError, zipfile.BadZipFile) as error:
         print(f"Package verification failed: {error}", file=sys.stderr)
         sys.exit(1)

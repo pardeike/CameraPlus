@@ -1,20 +1,15 @@
 # Build and dependencies
 
-Run the normal build from the repository root:
+Run the local build from the repository root:
 
 ```sh
-./scripts/build-quiet.sh -c Release
+env -u RIMWORLD_MOD_DIR ./scripts/build-quiet.sh
 ```
 
 The command builds the 1.7 gameplay DLL and matching development companion. It stages the public payload and creates `artifacts/CameraPlus.zip`.
 It verifies every packaged file against the source payload. It prints exactly `ok` after all requested steps succeed.
-Full output stays in ignored `artifacts/logs/`. Failure output names the failed step and log file.
-
-To build locally without deployment, clear the inherited deployment setting:
-
-```sh
-./scripts/build-quiet.sh -c Release -p:RIMWORLD_MOD_DIR=
-```
+The default configuration is Release. Without `RIMWORLD_MOD_DIR`, the command also runs the installer tests.
+Full output stays in the ignored `.builds/build.log`. Failure output names the failed step and log file.
 
 The repository has no independent automated gameplay test project. Compilation and package checks do not prove runtime behavior.
 The development companion exposes `cameraplus/validate_render_targets` through GABS after a rendered RimWorld 1.7 launch.
@@ -42,6 +37,7 @@ When `RIMWORLD_MOD_DIR` is set, the normal build also deploys the verified paylo
 For macOS RimWorld 1.7, select the outer installation's `Mods` directory, beside `RimWorld.app`.
 The guard rejects the older `RimWorldMac.app/Mods` alias when it points at the same physical Mods directory.
 
+`scripts/rimworld_deploy_guard.py` is the deploy guard that the mods share. Its source is the steam-mods template.
 Deployment acquires a global lock for the physical Mods directory and mod name. It then checks that RimWorld is stopped.
 For an existing install, it compares all files outside `1.7/`, `About/`, and `LoadFolders.xml` with the stage.
 If a frozen file is missing, changed, or unexpected, deployment fails before any install, ZIP, or companion write.
@@ -55,13 +51,7 @@ For a public candidate, pass `-p:BuildBridgeTools=false` to the final build.
 The public payload always excludes companions, SDK assemblies, private Harmony copies, debug symbols, and Finder metadata.
 The build does not publish anything.
 
-Run disposable install regression checks after the local Release build:
-
-```sh
-./scripts/build-quiet.sh --test-install
-```
-
-These checks invoke the actual MSBuild install target in temporary directories under `artifacts/`.
+The installer tests in `scripts/test_install.py` invoke the actual MSBuild install target in temporary directories under `artifacts/`.
 They verify frozen bytes, inode, and modification time, active-file and metadata updates, fresh installation, and rejection before writes.
 They do not use the real game installation or start RimWorld.
 

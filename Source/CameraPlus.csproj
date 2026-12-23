@@ -175,8 +175,9 @@
 	</Target>
 
 	<Target Name="_CopyToRimworldUnlocked" Condition="'$(RimworldDeployGuardInner)' == 'true'">
-		<Exec Command="&quot;$(PythonCommand)&quot; &quot;$(MSBuildProjectDirectory)/../scripts/rimworld_deploy_guard.py&quot; install-payload &quot;$(ModStageDir)&quot; &quot;$(RIMWORLD_MOD_DIR)&quot; &quot;$(ModFileName)&quot;" />
+		<Exec Command="&quot;$(PythonCommand)&quot; &quot;$(MSBuildProjectDirectory)/../scripts/install_payload.py&quot; &quot;$(ModStageDir)&quot; &quot;$(RIMWORLD_MOD_DIR)&quot; &quot;$(ModFileName)&quot;" />
 		<Copy SourceFiles="$(ModZipPath)" DestinationFiles="$(RIMWORLD_MOD_DIR)/$(ModFileName).zip" />
+		<Exec Command="&quot;$(PythonCommand)&quot; &quot;$(MSBuildProjectDirectory)/../scripts/verify_package.py&quot; &quot;$(RIMWORLD_MOD_DIR)/$(ModFileName)&quot; &quot;$(RIMWORLD_MOD_DIR)/$(ModFileName).zip&quot;" />
 	</Target>
 
 </Project>

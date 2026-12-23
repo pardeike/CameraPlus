@@ -8,13 +8,9 @@ import contextlib
 import hashlib
 import os
 import re
-import shutil
 import subprocess
 import sys
 import tempfile
-import zipfile
-
-from verify_package import payload_files, verify_package
 from dataclasses import dataclass
 from pathlib import Path
 from typing import BinaryIO, Iterator
@@ -241,59 +237,6 @@ def ensure_stopped() -> None:
         )
 
 
-def checked_payload(directory: Path) -> dict[str, bytes]:
-    if directory.is_symlink() or not directory.is_dir():
-        raise DeployError(f"Payload must be a physical directory: {directory}")
-    for path in directory.rglob("*"):
-        if path.is_symlink() or not (path.is_file() or path.is_dir()):
-            raise DeployError(f"Refusing non-physical payload entry: {path}")
-    return payload_files(directory)
-
-
-def frozen_payload(files: dict[str, bytes]) -> dict[str, bytes]:
-    return {name: content for name, content in files.items()
-            if name.split("/")[0] not in ("1.7", "About") and name != "LoadFolders.xml"}
-
-
-def install_payload(stage: Path, destination: Path) -> None:
-    staged = checked_payload(stage)
-    for name in ("1.7", "About"):
-        if not (stage / name).is_dir():
-            raise DeployError(f"Staged payload is missing directory {name}")
-        if (destination / name).exists() and not (destination / name).is_dir():
-            raise DeployError(f"Installed payload directory is a file: {destination / name}")
-    if not (stage / "LoadFolders.xml").is_file():
-        raise DeployError("Staged payload is missing LoadFolders.xml")
-    if (destination / "LoadFolders.xml").is_dir():
-        raise DeployError("Installed LoadFolders.xml is a directory")
-    source_root, target_root = stage.resolve(), destination.resolve()
-    if source_root == target_root or source_root in target_root.parents or target_root in source_root.parents:
-        raise DeployError("Staged and installed payload directories must not overlap")
-
-    if not destination.exists():
-        shutil.copytree(stage, destination)
-        return
-
-    # Complete this comparison before replacing active files, metadata, ZIP, or companion.
-    expected = frozen_payload(staged)
-    installed = frozen_payload(checked_payload(destination))
-    differences = [
-        ("missing", sorted(expected.keys() - installed.keys())),
-        ("unexpected", sorted(installed.keys() - expected.keys())),
-        ("changed", sorted(name for name in expected.keys() & installed.keys() if expected[name] != installed[name])),
-    ]
-    diagnostic = "; ".join(f"{kind}: {', '.join(names[:8])}" for kind, names in differences if names)
-    if diagnostic:
-        raise DeployError(f"Installed frozen payload differs from stage; {diagnostic}")
-
-    # Frozen files and directories receive no copy, removal, or metadata writes.
-    for name in ("1.7", "About"):
-        if (destination / name).exists():
-            shutil.rmtree(destination / name)
-        shutil.copytree(stage / name, destination / name)
-    shutil.copy2(stage / "LoadFolders.xml", destination / "LoadFolders.xml")
-
-
 def run_inner(
     paths: DeploymentPaths,
     project: Path,
@@ -337,16 +280,20 @@ def verify_pair(
     bridge_name: str,
     build_bridge_tools: str,
 ) -> None:
-    repository = Path(__file__).resolve().parent.parent
-    try:
-        verify_package(repository, paths.main_destination, paths.logical_mods / f"{mod_name}.zip")
-    except (OSError, ValueError, zipfile.BadZipFile) as exc:
-        raise DeployError(f"Deployed package verification failed: {exc}") from exc
+    # Mods that keep frozen folders for older RimWorld versions ship one main
+    # assembly per version folder; at least one must exist.
+    main_dlls = sorted(
+        paths.main_destination.glob(f"*/Assemblies/{mod_name}.dll")
+    )
+    if not main_dlls:
+        raise DeployError(
+            "Guarded deployment did not produce a main assembly under "
+            f"{paths.main_destination}"
+        )
     if build_bridge_tools.casefold() == "true":
         bridge_dll = paths.bridge_destination / f"{bridge_name}.BridgeTools.dll"
-        source = repository / "artifacts/BridgeTools" / bridge_name / bridge_dll.name
-        if not bridge_dll.is_file() or bridge_dll.read_bytes() != source.read_bytes():
-            raise DeployError(f"Guarded paired deployment has a missing or stale companion: {bridge_dll}")
+        if not bridge_dll.is_file():
+            raise DeployError(f"Guarded paired deployment is missing {bridge_dll}")
 
 
 def deploy(args: argparse.Namespace) -> None:
@@ -382,11 +329,6 @@ def parser() -> argparse.ArgumentParser:
     validate.add_argument("mod_name")
     validate.add_argument("bridge_name")
 
-    install = sub.add_parser("install-payload")
-    install.add_argument("stage", type=Path)
-    install.add_argument("mods_dir", type=Path)
-    install.add_argument("mod_name")
-
     deploy_parser = sub.add_parser("deploy")
     deploy_parser.add_argument("mods_dir", type=Path)
     deploy_parser.add_argument("project", type=Path)
@@ -408,9 +350,6 @@ def main() -> int:
             validate_runtime_root(paths, project)
         elif args.command == "check-stopped":
             ensure_stopped()
-        elif args.command == "install-payload":
-            paths = validate_mod_directory(args.mods_dir, args.mod_name, args.mod_name)
-            install_payload(args.stage, paths.main_destination)
         else:
             deploy(args)
         return 0
