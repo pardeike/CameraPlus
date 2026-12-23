@@ -48,8 +48,8 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<PackageReference Include="Krafs.Rimworld.Ref" Version="1.7.4990-unstable" GeneratePathProperty="true" />
-		<PackageReference Include="Lib.Harmony.Ref" Version="3.0.0-rc.5" ExcludeAssets="runtime" />
+		<PackageReference Include="Krafs.Rimworld.Ref" Version="1.7.5021-unstable" GeneratePathProperty="true" />
+		<PackageReference Include="Lib.Harmony.Ref" Version="3.0.0-rc.8" ExcludeAssets="runtime" />
 		<PackageReference Include="RimBridgeServer.Sdk" Version="2.0.0" PrivateAssets="all" ExcludeAssets="runtime" />
 		<PackageReference Include="TaskPubliciser" Version="1.0.3" PrivateAssets="all" ExcludeAssets="runtime" />
 	</ItemGroup>

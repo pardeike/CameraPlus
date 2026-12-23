@@ -33,7 +33,7 @@ Start here before making non-trivial changes:
 
 ## Current Dependency Note
 
-The projects pin `Krafs.Rimworld.Ref` `1.7.4990-unstable` and the public `Lib.Harmony.Ref` `3.0.0-rc.5` package from NuGet.org.
+The project files pin `Krafs.Rimworld.Ref` and the public `Lib.Harmony.Ref` package from NuGet.org.
 The companion uses published `RimBridgeServer.Sdk` `2.0.0` from NuGet.org.
 No local SDK package or feed is required. Keep the SDK excluded from runtime output.
 

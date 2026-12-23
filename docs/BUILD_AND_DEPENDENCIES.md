@@ -57,16 +57,15 @@ They do not use the real game installation or start RimWorld.
 
 ## Dependencies
 
-The 1.7 port uses these pinned versions. Harmony references come from the public NuGet.org package.
-The companion uses published `RimBridgeServer.Sdk` `2.0.0` from NuGet.org.
+The project files pin the versions of these packages. All of them come from NuGet.org.
 
-| Package | Version | Use |
-| --- | --- | --- |
-| `Krafs.Rimworld.Ref` | `1.7.4990-unstable` | Game reference assemblies for both projects |
-| `Lib.Harmony.Ref` | `3.0.0-rc.5` | Compile-time Harmony API |
-| `RimBridgeServer.Sdk` | `2.0.0` | Published companion SDK from NuGet.org, excluded from runtime output |
-| `TaskPubliciser` | `1.0.3` | Private build task |
-| `Brrainz.RimWorld.CrossPromotion` | `1.1.2` | Existing cross-promotion helper |
+| Package | Use |
+| --- | --- |
+| `Krafs.Rimworld.Ref` | Game reference assemblies for both projects |
+| `Lib.Harmony.Ref` | Compile-time Harmony API |
+| `RimBridgeServer.Sdk` | Published companion SDK from NuGet.org, excluded from runtime output |
+| `TaskPubliciser` | Private build task |
+| `Brrainz.RimWorld.CrossPromotion` | Existing cross-promotion helper |
 
 The Harmony mod supplies runtime Harmony. The package reference does not ship a private Harmony DLL.
 No local SDK package or feed is required.
