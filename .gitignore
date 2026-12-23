@@ -140,7 +140,7 @@ publish/
 *.[Pp]ublish.xml
 *.azurePubxml
 
-# Un-comment the next line if you do not want to checkin
+# TODO: Un-comment the next line if you do not want to checkin
 # your web deploy settings because they may include unencrypted
 # passwords
 #*.pubxml
@@ -243,9 +243,18 @@ ModelManifest.xml
 
 # macOS
 .DS_Store
-__MACOSX/
+._*
 
-# Active Unity source GUIDs are part of the 1.7 project.
+# Python
+__pycache__/
+
+# Local build and tool output
+.build/
+.runs/
+dist/
+
+# Only this repository
+__MACOSX/
 !Originals/Effects-1.7/Assets/**/*.meta
 Originals/Effects-1.7/Library/
 Originals/Effects-1.7/Temp/
@@ -253,6 +262,3 @@ Originals/Effects-1.7/Logs/
 Originals/Effects-1.7/UserSettings/
 Originals/Effects-1.7/Assets/AssetBundles/
 Originals/Effects-1.7/Assets/AssetBundles.meta
-
-# Python workflow caches
-__pycache__/
